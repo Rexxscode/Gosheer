@@ -1,0 +1,60 @@
+{{ define "transactions_index_body" }}
+<section class="card">
+  <div class="section-head">
+    <div>
+      <h3>Riwayat Transaksi</h3>
+      <p class="section-subtitle">Lacak semua transaksi yang telah disimpan kasir.</p>
+    </div>
+    <a href="/transactions/create" class="btn btn-primary">Transaksi Baru</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Invoice</th>
+          <th>Tanggal</th>
+          <th>Kasir</th>
+          <th>Total</th>
+          <th>Bayar</th>
+          <th>Kembalian</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{ range .Transactions }}
+          <tr>
+            <td>{{ .ID }}</td>
+            <td>{{ .InvoiceNumber }}</td>
+            <td>{{ .TransactionDate }}</td>
+            <td>{{ .CashierName }}</td>
+            <td>{{ .TotalLabel }}</td>
+            <td>{{ .PaidLabel }}</td>
+            <td>{{ .ChangeLabel }}</td>
+            <td><a href="/transactions/{{ .ID }}" class="btn btn-sm btn-muted">Lihat</a></td>
+          </tr>
+        {{ else }}
+          <tr>
+            <td colspan="8" class="text-center">Belum ada transaksi.</td>
+          </tr>
+        {{ end }}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    {{ if .Pagination.HasPrev }}
+      <a href="/transactions?page={{ .Pagination.PrevPage }}">Sebelumnya</a>
+    {{ end }}
+    <span>Halaman {{ .Pagination.Page }} / {{ .Pagination.LastPage }}</span>
+    {{ if .Pagination.HasNext }}
+      <a href="/transactions?page={{ .Pagination.NextPage }}">Berikutnya</a>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+{{ define "transactions_index.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

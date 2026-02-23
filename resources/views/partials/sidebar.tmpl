@@ -1,0 +1,18 @@
+{{ define "partials/sidebar.tmpl" }}
+<aside class="sidebar">
+  <div class="brand-block">
+    <p class="brand-eyebrow">Gosheer</p>
+    <div class="brand">POS UMKM</div>
+    <p class="brand-subtitle">Kasir cepat untuk operasional harian.</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-link {{ if eq .Path "/dashboard" }}active{{ end }}">Dashboard</a>
+    <a href="/products" class="nav-link {{ if eq .Path "/products" }}active{{ end }}">Produk</a>
+    <a href="/categories" class="nav-link {{ if eq .Path "/categories" }}active{{ end }}">Kategori</a>
+    <a href="/transactions/create" class="nav-link {{ if eq .Path "/transactions/create" }}active{{ end }}">Kasir</a>
+    <a href="/transactions" class="nav-link {{ if eq .Path "/transactions" }}active{{ end }}">Riwayat</a>
+    <a href="/reports" class="nav-link {{ if eq .Path "/reports" }}active{{ end }}">Laporan</a>
+  </nav>
+</aside>
+{{ end }}

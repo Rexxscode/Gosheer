@@ -1,0 +1,54 @@
+{{ define "transactions_show_body" }}
+<section class="card">
+  <h3>Detail Transaksi #{{ .TransactionID }}</h3>
+  <p class="section-subtitle">Rincian item dan nilai pembayaran transaksi.</p>
+
+  <div class="detail-grid">
+    <div><strong>Invoice</strong><br>{{ .InvoiceNumber }}</div>
+    <div><strong>Tanggal</strong><br>{{ .TransactionDate }}</div>
+    <div><strong>Kasir</strong><br>{{ .CashierName }}</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Produk</th>
+          <th>Qty</th>
+          <th>Harga</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{ range .Items }}
+          <tr>
+            <td>{{ .ProductName }}</td>
+            <td>{{ .Quantity }}</td>
+            <td>{{ .PriceLabel }}</td>
+            <td>{{ .SubtotalLabel }}</td>
+          </tr>
+        {{ else }}
+          <tr>
+            <td colspan="4" class="text-center">Tidak ada item.</td>
+          </tr>
+        {{ end }}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="summary-box">
+    <p class="checkout-line">Total <strong>{{ .TotalAmountLabel }}</strong></p>
+    <p class="checkout-line">Bayar <strong>{{ .PaidAmountLabel }}</strong></p>
+    <p class="checkout-line checkout-total">Kembalian <strong>{{ .ChangeAmountLabel }}</strong></p>
+  </div>
+
+  <div class="form-actions">
+    <a href="/transactions" class="btn btn-muted">Kembali ke Riwayat</a>
+    <a href="/transactions/create" class="btn btn-primary">Transaksi Baru</a>
+  </div>
+</section>
+{{ end }}
+
+{{ define "transactions_show.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

@@ -1,0 +1,42 @@
+{{ define "products_form_body" }}
+<section class="card form-card">
+  {{ if eq .Mode "edit" }}
+    <h3>Edit Produk</h3>
+    <p class="section-subtitle">Perbarui data produk agar stok dan harga tetap akurat.</p>
+  {{ else }}
+    <h3>Tambah Produk</h3>
+    <p class="section-subtitle">Tambahkan produk baru untuk dijual di kasir.</p>
+  {{ end }}
+
+  <form method="POST" action="{{ .FormAction }}" class="form-grid">
+    <label>Nama Produk</label>
+    <input type="text" name="name" value="{{ if index .Old "name" }}{{ index .Old "name" }}{{ else }}{{ .Product.Name }}{{ end }}" required>
+
+    <label>Kategori</label>
+    <select name="category_id" required>
+      <option value="">-- Pilih Kategori --</option>
+      {{ range .Categories }}
+        <option value="{{ .ID }}" {{ if eq .ID $.Product.CategoryID }}selected{{ end }}>{{ .Name }}</option>
+      {{ end }}
+    </select>
+
+    <label>Harga</label>
+    <input type="number" name="price" min="1" value="{{ if index .Old "price" }}{{ index .Old "price" }}{{ else }}{{ .Product.Price }}{{ end }}" required>
+
+    <label>Stok</label>
+    <input type="number" name="stock" min="0" value="{{ if index .Old "stock" }}{{ index .Old "stock" }}{{ else }}{{ .Product.Stock }}{{ end }}" required>
+
+    <label>Deskripsi</label>
+    <textarea name="description" rows="5">{{ if index .Old "description" }}{{ index .Old "description" }}{{ else }}{{ .Product.Description }}{{ end }}</textarea>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Simpan</button>
+      <a href="/products" class="btn btn-muted">Kembali</a>
+    </div>
+  </form>
+</section>
+{{ end }}
+
+{{ define "products_form.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

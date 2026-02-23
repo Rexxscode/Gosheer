@@ -1,0 +1,88 @@
+{{ define "reports_body" }}
+<section class="card">
+  <h3>Filter Laporan</h3>
+  <p class="section-subtitle">Pilih rentang tanggal untuk melihat performa penjualan periode tertentu.</p>
+  <form method="GET" action="/reports" class="form-inline">
+    <label>Dari</label>
+    <input type="date" name="start_date" value="{{ .StartDate }}" required>
+
+    <label>Sampai</label>
+    <input type="date" name="end_date" value="{{ .EndDate }}" required>
+
+    <button type="submit" class="btn btn-primary">Terapkan</button>
+  </form>
+</section>
+
+<section class="stats-grid">
+  <article class="card stat-card">
+    <h3>Total Pendapatan Periode</h3>
+    <p class="stat-value">{{ .PeriodRevenueLabel }}</p>
+  </article>
+  <article class="card stat-card">
+    <h3>Jumlah Transaksi</h3>
+    <p class="stat-value">{{ .TransactionCount }}</p>
+  </article>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h3>Pendapatan Harian</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range .DailyRevenue }}
+            <tr>
+              <td>{{ .Date }}</td>
+              <td>{{ .TotalAmountLabel }}</td>
+            </tr>
+          {{ else }}
+            <tr>
+              <td colspan="2" class="text-center">Tidak ada data.</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Daftar Transaksi Periode</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Tanggal</th>
+            <th>Kasir</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range .Transactions }}
+            <tr>
+              <td>{{ .InvoiceNumber }}</td>
+              <td>{{ .Date }}</td>
+              <td>{{ .Cashier }}</td>
+              <td>{{ .TotalAmountLabel }}</td>
+            </tr>
+          {{ else }}
+            <tr>
+              <td colspan="4" class="text-center">Tidak ada transaksi pada periode ini.</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{{ end }}
+
+{{ define "reports_index.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

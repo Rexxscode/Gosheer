@@ -1,0 +1,53 @@
+{{ define "layouts/app.tmpl" }}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ .Title }} - Gosheer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/app.css">
+</head>
+<body class="{{ if .Authenticated }}is-authenticated{{ else }}is-guest{{ end }}">
+  <div class="app-shell">
+    {{ if .Authenticated }}
+      {{ template "partials/sidebar.tmpl" . }}
+    {{ end }}
+
+    <div class="main-area">
+      {{ template "partials/navbar.tmpl" . }}
+
+      <main class="content-area">
+        <div class="content-inner">
+          {{ template "partials/flash.tmpl" . }}
+
+          {{ if eq .BodyTemplate "auth_login_body" }}
+            {{ template "auth_login_body" . }}
+          {{ else if eq .BodyTemplate "dashboard_body" }}
+            {{ template "dashboard_body" . }}
+          {{ else if eq .BodyTemplate "categories_body" }}
+            {{ template "categories_body" . }}
+          {{ else if eq .BodyTemplate "category_show_body" }}
+            {{ template "category_show_body" . }}
+          {{ else if eq .BodyTemplate "products_body" }}
+            {{ template "products_body" . }}
+          {{ else if eq .BodyTemplate "products_form_body" }}
+            {{ template "products_form_body" . }}
+          {{ else if eq .BodyTemplate "transactions_create_body" }}
+            {{ template "transactions_create_body" . }}
+          {{ else if eq .BodyTemplate "transactions_index_body" }}
+            {{ template "transactions_index_body" . }}
+          {{ else if eq .BodyTemplate "transactions_show_body" }}
+            {{ template "transactions_show_body" . }}
+          {{ else if eq .BodyTemplate "reports_body" }}
+            {{ template "reports_body" . }}
+          {{ end }}
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
+{{ end }}

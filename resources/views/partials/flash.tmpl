@@ -1,0 +1,20 @@
+{{ define "partials/flash.tmpl" }}
+  {{ with .FlashSuccess }}
+    <div class="alert alert-success">{{ . }}</div>
+  {{ end }}
+
+  {{ with .FlashError }}
+    <div class="alert alert-danger">{{ . }}</div>
+  {{ end }}
+
+  {{ if .Errors }}
+    <div class="alert alert-danger">
+      <strong>Periksa input berikut:</strong>
+      <ul>
+        {{ range $field, $message := .Errors }}
+          <li><span class="error-field">{{ $field }}</span> {{ $message }}</li>
+        {{ end }}
+      </ul>
+    </div>
+  {{ end }}
+{{ end }}

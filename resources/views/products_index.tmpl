@@ -1,0 +1,63 @@
+{{ define "products_body" }}
+<section class="card">
+  <div class="section-head">
+    <div>
+      <h3>Daftar Produk</h3>
+      <p class="section-subtitle">Kelola stok, kategori, dan harga produk toko.</p>
+    </div>
+    <a href="/products/create" class="btn btn-primary">Tambah Produk</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nama</th>
+          <th>Kategori</th>
+          <th>Harga</th>
+          <th>Stok</th>
+          <th>Deskripsi</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{ range .Products }}
+          <tr>
+            <td>{{ .ID }}</td>
+            <td>{{ .Name }}</td>
+            <td>{{ .Category }}</td>
+            <td>{{ .PriceLabel }}</td>
+            <td>{{ .Stock }}</td>
+            <td>{{ .Description }}</td>
+            <td class="table-actions">
+              <a href="/products/{{ .ID }}/edit" class="btn btn-sm btn-muted">Edit</a>
+              <form method="POST" action="/products/{{ .ID }}/delete" class="inline-form" onsubmit="return confirm('Hapus produk ini?')">
+                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        {{ else }}
+          <tr>
+            <td colspan="7" class="text-center">Belum ada produk.</td>
+          </tr>
+        {{ end }}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    {{ if .Pagination.HasPrev }}
+      <a href="/products?page={{ .Pagination.PrevPage }}">Sebelumnya</a>
+    {{ end }}
+    <span>Halaman {{ .Pagination.Page }} / {{ .Pagination.LastPage }}</span>
+    {{ if .Pagination.HasNext }}
+      <a href="/products?page={{ .Pagination.NextPage }}">Berikutnya</a>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+{{ define "products_index.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

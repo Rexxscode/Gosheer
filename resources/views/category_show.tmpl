@@ -1,0 +1,22 @@
+{{ define "category_show_body" }}
+<section class="card">
+  <h3>Detail Kategori</h3>
+  <p class="section-subtitle">Informasi kategori produk yang tersimpan.</p>
+  <dl class="detail-list">
+    <dt>ID</dt>
+    <dd>{{ .Category.ID }}</dd>
+
+    <dt>Nama</dt>
+    <dd>{{ .Category.Name }}</dd>
+
+    <dt>Deskripsi</dt>
+    <dd>{{ .Category.Description }}</dd>
+  </dl>
+
+  <a href="/categories" class="btn btn-muted">Kembali</a>
+</section>
+{{ end }}
+
+{{ define "category_show.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

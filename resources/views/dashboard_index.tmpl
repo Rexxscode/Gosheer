@@ -1,0 +1,271 @@
+{{ define "dashboard_body" }}
+<section class="section-intro dashboard-intro">
+  <div>
+    <h2 class="section-title">Ringkasan Performa</h2>
+    <p class="section-subtitle">Pantau performa kasir, produk, dan tren pendapatan toko secara real-time.</p>
+  </div>
+  <span class="period-badge">Data Tren {{ .TrendRangeLabel }}</span>
+</section>
+
+{{ if .DashboardWarning }}
+  <section class="alert alert-danger">
+    {{ .DashboardWarning }}
+  </section>
+{{ end }}
+
+<section class="stats-grid dashboard-stats">
+  <article class="card stat-card">
+    <h3>Transaksi Hari Ini</h3>
+    <p class="stat-value">{{ .TodaySales }}</p>
+    <p class="metric-caption">Jumlah invoice yang berhasil disimpan hari ini.</p>
+  </article>
+
+  <article class="card stat-card">
+    <h3>Pendapatan Hari Ini</h3>
+    <p class="stat-value">{{ .TodayRevenue }}</p>
+    <p class="metric-trend {{ if .IsRevenueUp }}positive{{ else if .IsRevenueDown }}negative{{ else }}neutral{{ end }}">
+      vs kemarin {{ .TodayRevenueGrowth }}
+    </p>
+  </article>
+
+  <article class="card stat-card">
+    <h3>Total Pendapatan</h3>
+    <p class="stat-value">{{ .TotalRevenue }}</p>
+    <p class="metric-caption">Rata-rata per transaksi {{ .AverageTransaction }}</p>
+  </article>
+
+  <article class="card stat-card">
+    <h3>Jumlah Produk</h3>
+    <p class="stat-value">{{ .ProductCount }}</p>
+    <p class="metric-caption">{{ .CategoryCount }} kategori aktif</p>
+  </article>
+
+  <article class="card stat-card">
+    <h3>Produk Terlaris</h3>
+    <p class="stat-value compact">{{ .TopProductName }}</p>
+    <p class="metric-caption">{{ .TopProductTotalSold }} item terjual</p>
+  </article>
+
+  <article class="card stat-card">
+    <h3>Kesehatan Stok</h3>
+    <p class="stat-value">{{ .InventoryHealthPercent }}%</p>
+    <p class="metric-caption">{{ .LowStockCount }} stok menipis, {{ .OutOfStockCount }} habis</p>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="card chart-card chart-card-wide">
+    <div class="section-head">
+      <div>
+        <h3>Tren Pendapatan 14 Hari</h3>
+        <p class="section-subtitle">Bandingkan pendapatan harian dan jumlah transaksi untuk memantau momentum bisnis.</p>
+      </div>
+    </div>
+    <div class="chart-frame chart-frame-revenue">
+      <canvas id="revenueTrendChart"></canvas>
+    </div>
+  </article>
+
+  <article class="card chart-card">
+    <div class="section-head">
+      <div>
+        <h3>Komposisi Penjualan per Kategori</h3>
+        <p class="section-subtitle">Berdasarkan total pendapatan 30 hari terakhir.</p>
+      </div>
+    </div>
+    {{ if .HasCategoryData }}
+      <div class="chart-frame chart-frame-category">
+        <canvas id="categoryPerformanceChart"></canvas>
+      </div>
+    {{ else }}
+      <div class="empty-state">Belum ada data kategori untuk divisualisasikan.</div>
+    {{ end }}
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="card">
+    <div class="section-head">
+      <div>
+        <h3>Top 5 Produk Terlaris</h3>
+        <p class="section-subtitle">Urutan produk dengan item terjual terbanyak.</p>
+      </div>
+    </div>
+
+    <div class="top-product-list">
+      {{ range .TopProducts }}
+        <div class="top-product-item">
+          <div class="top-product-row">
+            <div>
+              <p class="top-product-name">{{ .Name }}</p>
+              <p class="top-product-meta">{{ .TotalSold }} item</p>
+            </div>
+            <strong class="top-product-revenue">{{ .TotalRevenueLabel }}</strong>
+          </div>
+          <div class="bar-track">
+            <span class="bar-fill" style="width: {{ .SoldPercent }}%"></span>
+          </div>
+        </div>
+      {{ else }}
+        <div class="empty-state">Belum ada data produk terlaris.</div>
+      {{ end }}
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="section-head">
+      <div>
+        <h3>Transaksi Terbaru</h3>
+        <p class="section-subtitle">Aktivitas kasir terkini.</p>
+      </div>
+      <a href="/transactions" class="btn btn-sm btn-muted">Lihat Semua</a>
+    </div>
+
+    <div class="activity-list">
+      {{ range .RecentTransactions }}
+        <div class="activity-item">
+          <div>
+            <p class="activity-main">{{ .InvoiceNumber }}</p>
+            <p class="activity-sub">{{ .CashierName }} | {{ .DateLabel }}</p>
+          </div>
+          <strong class="activity-value">{{ .TotalLabel }}</strong>
+        </div>
+      {{ else }}
+        <div class="empty-state">Belum ada transaksi terbaru.</div>
+      {{ end }}
+    </div>
+  </article>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') return;
+
+  const trendLabels = [{{ range $index, $item := .RevenueTrend }}{{ if $index }}, {{ end }}'{{ $item.DateLabel | js }}'{{ end }}];
+  const trendRevenue = [{{ range $index, $item := .RevenueTrend }}{{ if $index }}, {{ end }}{{ $item.Revenue }}{{ end }}];
+  const trendTransactions = [{{ range $index, $item := .RevenueTrend }}{{ if $index }}, {{ end }}{{ $item.TxCount }}{{ end }}];
+
+  const lineCanvas = document.getElementById('revenueTrendChart');
+  if (lineCanvas) {
+    const lineCtx = lineCanvas.getContext('2d');
+    const chartHeight = lineCanvas.getBoundingClientRect().height || 280;
+    const gradient = lineCtx.createLinearGradient(0, 0, 0, chartHeight);
+    gradient.addColorStop(0, 'rgba(15, 118, 110, 0.35)');
+    gradient.addColorStop(1, 'rgba(15, 118, 110, 0.02)');
+
+    new Chart(lineCtx, {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [
+          {
+            label: 'Pendapatan',
+            data: trendRevenue,
+            yAxisID: 'y',
+            borderColor: '#0f766e',
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            borderWidth: 2
+          },
+          {
+            label: 'Jumlah Transaksi',
+            data: trendTransactions,
+            yAxisID: 'y1',
+            borderColor: '#2563eb',
+            backgroundColor: '#2563eb',
+            tension: 0.3,
+            pointRadius: 2,
+            pointHoverRadius: 4,
+            borderWidth: 2
+          }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (value) => 'Rp ' + Number(value).toLocaleString('id-ID')
+            },
+            grid: {
+              color: 'rgba(148, 163, 184, 0.18)'
+            }
+          },
+          y1: {
+            beginAtZero: true,
+            position: 'right',
+            grid: {
+              drawOnChartArea: false
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'bottom'
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                if (context.datasetIndex === 0) {
+                  return 'Pendapatan: Rp ' + Number(context.parsed.y).toLocaleString('id-ID');
+                }
+                return 'Transaksi: ' + context.parsed.y;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  const categoryLabels = [{{ range $index, $item := .CategoryPerformance }}{{ if $index }}, {{ end }}'{{ $item.Name | js }}'{{ end }}];
+  const categoryRevenue = [{{ range $index, $item := .CategoryPerformance }}{{ if $index }}, {{ end }}{{ $item.TotalRevenue }}{{ end }}];
+
+  const categoryCanvas = document.getElementById('categoryPerformanceChart');
+  if (categoryCanvas && categoryLabels.length > 0) {
+    new Chart(categoryCanvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: categoryLabels,
+        datasets: [{
+          data: categoryRevenue,
+          borderWidth: 0,
+          backgroundColor: ['#0f766e', '#2563eb', '#f59e0b', '#be185d', '#7c3aed', '#0ea5e9']
+        }]
+      },
+      options: {
+        cutout: '66%',
+        plugins: {
+          legend: {
+            position: 'bottom'
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => context.label + ': Rp ' + Number(context.raw).toLocaleString('id-ID')
+            }
+          }
+        }
+      }
+    });
+  }
+})();
+</script>
+{{ end }}
+
+{{ define "dashboard_index.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

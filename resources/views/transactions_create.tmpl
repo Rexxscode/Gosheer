@@ -1,0 +1,147 @@
+{{ define "transactions_create_body" }}
+<div class="grid-2">
+  <section class="card">
+    <h3>Pilih Produk</h3>
+    <p class="section-subtitle">Tambah produk ke keranjang sesuai jumlah pembelian pelanggan.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Produk</th>
+            <th>Kategori</th>
+            <th>Harga</th>
+            <th>Stok</th>
+            <th>Tambah</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range .Products }}
+            <tr>
+              <td>{{ .Name }}</td>
+              <td>{{ .Category }}</td>
+              <td>{{ .PriceLabel }}</td>
+              <td>{{ .Stock }}</td>
+              <td class="table-actions">
+                <form method="POST" action="/transactions/cart/add" class="inline-form">
+                  <input type="hidden" name="product_id" value="{{ .ID }}">
+                  <input type="number" name="quantity" min="1" value="1" class="qty-input">
+                  <button type="submit" class="btn btn-sm btn-primary">Tambah</button>
+                </form>
+              </td>
+            </tr>
+          {{ else }}
+            <tr>
+              <td colspan="5" class="text-center">Produk tersedia habis.</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      {{ if .Pagination.HasPrev }}
+        <a href="/transactions/create?page={{ .Pagination.PrevPage }}">Sebelumnya</a>
+      {{ end }}
+      <span>Halaman {{ .Pagination.Page }} / {{ .Pagination.LastPage }}</span>
+      {{ if .Pagination.HasNext }}
+        <a href="/transactions/create?page={{ .Pagination.NextPage }}">Berikutnya</a>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <h3>Keranjang</h3>
+        <p class="section-subtitle">Periksa item sebelum simpan transaksi.</p>
+      </div>
+      <form method="POST" action="/transactions/cart/clear" onsubmit="return confirm('Kosongkan keranjang?')">
+        <button type="submit" class="btn btn-sm btn-danger">Kosongkan</button>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Produk</th>
+            <th>Harga</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range .CartItems }}
+            <tr>
+              <td>{{ .Name }}</td>
+              <td>{{ .PriceLabel }}</td>
+              <td>
+                <form method="POST" action="/transactions/cart/update" class="inline-form">
+                  <input type="hidden" name="product_id" value="{{ .ProductID }}">
+                  <input type="number" name="quantity" min="0" max="{{ .MaxAvailableQty }}" value="{{ .Quantity }}" class="qty-input">
+                  <button type="submit" class="btn btn-sm btn-muted">Ubah</button>
+                </form>
+              </td>
+              <td>{{ .SubtotalLabel }}</td>
+              <td class="table-actions">
+                <form method="POST" action="/transactions/cart/remove" class="inline-form">
+                  <input type="hidden" name="product_id" value="{{ .ProductID }}">
+                  <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          {{ else }}
+            <tr>
+              <td colspan="5" class="text-center">Keranjang kosong.</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="checkout-box" data-total="{{ .CartTotal }}">
+      <p class="checkout-line">Total Item <strong>{{ .CartTotalItems }}</strong></p>
+      <p class="checkout-line checkout-total">Total Belanja <strong id="totalLabel">{{ .CartTotalLabel }}</strong></p>
+
+      <form method="POST" action="/transactions" class="form-grid" id="checkoutForm">
+        <label>Jumlah Bayar</label>
+        <input type="number" name="paid_amount" id="paidAmount" min="0" value="{{ index .Old "paid_amount" }}" required>
+
+        <label>Estimasi Kembalian</label>
+        <input type="text" id="changePreview" readonly value="Rp 0">
+
+        <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const box = document.querySelector('.checkout-box');
+  if (!box) return;
+
+  const total = Number(box.getAttribute('data-total') || '0');
+  const paidInput = document.getElementById('paidAmount');
+  const changePreview = document.getElementById('changePreview');
+
+  function formatIDR(number) {
+    return 'Rp ' + Number(number).toLocaleString('id-ID');
+  }
+
+  function updateChange() {
+    const paid = Number(paidInput.value || '0');
+    const change = paid - total;
+    changePreview.value = formatIDR(change > 0 ? change : 0);
+  }
+
+  paidInput.addEventListener('input', updateChange);
+  updateChange();
+})();
+</script>
+{{ end }}
+
+{{ define "transactions_create.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

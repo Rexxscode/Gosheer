@@ -1,0 +1,81 @@
+{{ define "categories_body" }}
+<div class="grid-2">
+  <section class="card">
+    {{ if .HasEditCategory }}
+      <h3>Edit Kategori</h3>
+      <p class="section-subtitle">Ubah nama atau deskripsi kategori produk.</p>
+      <form method="POST" action="/categories/{{ .EditCategory.ID }}/update" class="form-grid">
+        <label>Nama Kategori</label>
+        <input type="text" name="name" value="{{ .EditCategory.Name }}" required>
+
+        <label>Deskripsi</label>
+        <textarea name="description" rows="4">{{ .EditCategory.Description }}</textarea>
+
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        <a href="/categories" class="btn btn-muted">Batal</a>
+      </form>
+    {{ else }}
+      <h3>Tambah Kategori</h3>
+      <p class="section-subtitle">Kategori membantu pengelompokan produk di kasir.</p>
+      <form method="POST" action="/categories" class="form-grid">
+        <label>Nama Kategori</label>
+        <input type="text" name="name" value="{{ index .Old "name" }}" required>
+
+        <label>Deskripsi</label>
+        <textarea name="description" rows="4">{{ index .Old "description" }}</textarea>
+
+        <button type="submit" class="btn btn-primary">Tambah Kategori</button>
+      </form>
+    {{ end }}
+  </section>
+
+  <section class="card">
+    <h3>Daftar Kategori</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>Deskripsi</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range .Categories }}
+            <tr>
+              <td>{{ .ID }}</td>
+              <td>{{ .Name }}</td>
+              <td>{{ .Description }}</td>
+              <td class="table-actions">
+                <a href="/categories?edit={{ .ID }}" class="btn btn-sm btn-muted">Edit</a>
+                <form method="POST" action="/categories/{{ .ID }}/delete" class="inline-form" onsubmit="return confirm('Hapus kategori ini?')">
+                  <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          {{ else }}
+            <tr>
+              <td colspan="4" class="text-center">Belum ada kategori.</td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      {{ if .Pagination.HasPrev }}
+        <a href="/categories?page={{ .Pagination.PrevPage }}">Sebelumnya</a>
+      {{ end }}
+      <span>Halaman {{ .Pagination.Page }} / {{ .Pagination.LastPage }}</span>
+      {{ if .Pagination.HasNext }}
+        <a href="/categories?page={{ .Pagination.NextPage }}">Berikutnya</a>
+      {{ end }}
+    </div>
+  </section>
+</div>
+{{ end }}
+
+{{ define "categories_index.tmpl" }}
+  {{ template "layouts/app.tmpl" . }}
+{{ end }}

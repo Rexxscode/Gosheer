@@ -1,0 +1,29 @@
+{{ define "partials/navbar.tmpl" }}
+{{ if .Authenticated }}
+  <header class="topbar">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="subtitle">Kelola produk, transaksi, dan laporan dalam satu dashboard.</p>
+    </div>
+
+    <div class="topbar-user">
+      {{ with .CurrentUser }}
+        <div class="user-chip">
+          <span class="user-avatar">ADM</span>
+          <span class="user-name">{{ .Name }}</span>
+        </div>
+      {{ end }}
+      <form method="POST" action="/logout">
+        <button type="submit" class="btn btn-danger btn-soft-danger">Logout</button>
+      </form>
+    </div>
+  </header>
+{{ else }}
+  <header class="topbar topbar-guest">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="subtitle">Sistem kasir modern untuk UMKM</p>
+    </div>
+  </header>
+{{ end }}
+{{ end }}
